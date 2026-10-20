@@ -29,6 +29,16 @@
         "output": 0.5
       },
       "note": "fast / worker.claude 후보. 10만 토큰 초과 프롬프트는 입력 0.5 · 출력 2.5. 건당 약 $0.0006~0.0012 대 Haiku 4.5 약 $0.0044(약 4~7배 저렴). 기본으로 생각함(1,200토큰 한도에서는 생각만 하다 잘림, 한도 9,200에서 끝까지 씀). temperature 400 거절, 강제 도구 호출 허용, 구조화 출력 가능. 목록에만 추가, 역할 기본값은 그대로(Q-Match 평가 대기)."
+    },
+    {
+      "date": "2026-10-20",
+      "provider": "google",
+      "id": "gemini-4-argon",
+      "price": {
+        "input": 2,
+        "output": 10
+      },
+      "note": "구글 대표 추론 모델(Pro 계열). 2026-12-01 부터 입력 4 · 출력 20 으로 두 배. worker.gemini(현재 gemini-2.5-flash) 대신 후보. 같은 CAPA 초안 3회씩: 상한 1,200 에서 2.5 Flash 는 생각 토큰이 상한을 다 써 세 번 모두 잘림(건당 약 $0.0030, 6.7초), Argon 은 잘림 없음(건당 약 $0.0031, 6.6초). 상한 6,000 에서 2.5 Flash 건당 약 $0.0048 · 10.3초, Argon 약 $0.0030 · 7.2초(생각 토큰 0 으로 보고됨). 12월 단가로는 약 $0.0060. temperature 허용. 평가 대기."
     }
   ],
   "ignored": [
@@ -40,7 +50,10 @@
     "claude-fable-5(5.1 이전 판)",
     "gpt-live-1(실시간용)",
     "gemini-omni-*(대화 글 생성용 아님)",
-    "gemini-3.5-flash-lite / 3.1-flash-lite(3.8 Flash 이전 판)"
+    "gemini-3.5-flash-lite / 3.1-flash-lite(3.8 Flash 이전 판)",
+    "gemini-pro-latest / gemini-flash-latest(별칭)",
+    "gemini-2.5-pro · gemini-3.1-pro-preview(Argon 이전 Pro)",
+    "gemma-4-*(오픈 모델)"
   ],
-  "lastCheck": "2026-10-12 새 판 없음"
+  "lastCheck": "2026-10-20 Gemini 4 Argon 발견, 평가 대기"
 }
