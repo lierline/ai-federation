@@ -53,7 +53,9 @@
     "gemini-3.5-flash-lite / 3.1-flash-lite(3.8 Flash 이전 판)",
     "gemini-pro-latest / gemini-flash-latest(별칭)",
     "gemini-2.5-pro · gemini-3.1-pro-preview(Argon 이전 Pro)",
-    "gemma-4-*(오픈 모델)"
+    "gemma-4-*(오픈 모델)",
+    "gemini-3-flash-preview(3.8 Flash 이전 판)",
+    "antigravity-preview-* / deep-research-*(대화 글 생성 계열 아님)"
   ],
-  "lastCheck": "2026-10-20 Gemini 4 Argon 발견, 평가 대기"
+  "lastCheck": "2026-10-26 새 판 없음"
 }
