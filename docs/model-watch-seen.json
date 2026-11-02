@@ -39,6 +39,16 @@
         "output": 10
       },
       "note": "구글 대표 추론 모델(Pro 계열). 2026-12-01 부터 입력 4 · 출력 20 으로 두 배. worker.gemini(현재 gemini-2.5-flash) 대신 후보. 같은 CAPA 초안 3회씩: 상한 1,200 에서 2.5 Flash 는 생각 토큰이 상한을 다 써 세 번 모두 잘림(건당 약 $0.0030, 6.7초), Argon 은 잘림 없음(건당 약 $0.0031, 6.6초). 상한 6,000 에서 2.5 Flash 건당 약 $0.0048 · 10.3초, Argon 약 $0.0030 · 7.2초(생각 토큰 0 으로 보고됨). 12월 단가로는 약 $0.0060. temperature 허용. 평가 대기."
+    },
+    {
+      "date": "2026-11-03",
+      "provider": "openai",
+      "id": "gpt-6.1-terra",
+      "price": {
+        "input": 1,
+        "output": 5
+      },
+      "note": "worker.openai(현재 gpt-4o-mini) 대신 후보. 272K 토큰 초과 프롬프트는 입력 2 · 출력 7.5. 같은 CAPA 초안 3회씩(상한 1,200): 4o-mini 건당 약 $0.00018 · 3.8초, Terra 건당 약 $0.0021 · 7.8초(약 12배 비쌈, 2배 느림), 잘림 없음, 생각 토큰 약 130~180 사용. temperature 0.2 는 400 거절(기본값 1만 허용). providers.ts 의 샘플링 제거 정규식은 Claude 전용이라 OpenAI 쪽은 막아 주지 않음. 평가 대기."
     }
   ],
   "ignored": [
@@ -55,7 +65,8 @@
     "gemini-2.5-pro · gemini-3.1-pro-preview(Argon 이전 Pro)",
     "gemma-4-*(오픈 모델)",
     "gemini-3-flash-preview(3.8 Flash 이전 판)",
-    "antigravity-preview-* / deep-research-*(대화 글 생성 계열 아님)"
+    "antigravity-preview-* / deep-research-*(대화 글 생성 계열 아님)",
+    "gpt-5.6-terra(6.1 Terra 이전 판)"
   ],
-  "lastCheck": "2026-10-26 새 판 없음"
+  "lastCheck": "2026-11-03 새 후보 1개(gpt-6.1-terra)"
 }
