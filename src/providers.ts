@@ -171,6 +171,24 @@ export function usesNativeStructuredOutput(modelId: string): boolean {
   return /claude-(haiku-4-5|haiku-[5-9]|sonnet-4-[5-9]|opus-4-[5-9]|opus-[5-9]|sonnet-[5-9]|fable|mythos)/.test(modelId)
 }
 
+/** 샘플링 값(temperature)을 거절하는 OpenAI 모델. 2026-11-03 실측: gpt-6.1-terra 는 기본값 1만 허용(400). */
+export function openaiRejectsSampling(modelId: string): boolean {
+  return /gpt-6\.1-terra/.test(modelId)
+}
+
+function openaiGuard(modelId: string): LanguageModelMiddleware {
+  return {
+    specificationVersion: 'v3',
+    transformParams: async ({ params }) => {
+      if (!openaiRejectsSampling(modelId)) return params
+      const next = { ...params }
+      delete next.temperature
+      delete next.topP
+      return next
+    },
+  }
+}
+
 function claudeGuard(modelId: string): LanguageModelMiddleware {
   return {
     specificationVersion: 'v3',
@@ -201,8 +219,10 @@ export function languageModelById(provider: Provider, id: string, role?: string)
   if (provider === 'anthropic') {
     return wrapLanguageModel({ model: anthropicProvider()(id), middleware: [claudeGuard(id), record] })
   }
-  const base = provider === 'openai' ? openaiProvider()(id) : googleProvider()(id)
-  return wrapLanguageModel({ model: base, middleware: record })
+  if (provider === 'openai') {
+    return wrapLanguageModel({ model: openaiProvider()(id), middleware: [openaiGuard(id), record] })
+  }
+  return wrapLanguageModel({ model: googleProvider()(id), middleware: record })
 }
 
 /** 역할의 모델 객체. AI SDK 의 generateText · generateObject · streamText 에 그대로 넣는다. */

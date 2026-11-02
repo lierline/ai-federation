@@ -95,6 +95,8 @@ export const MODEL_CATALOG: readonly CatalogEntry[] = [
   { id: 'claude-fable-5-1', label: 'Claude Fable 5.1', provider: 'anthropic', price: { input: 10, output: 50 }, thinks: true },
   { id: 'gpt-4o-mini', label: 'GPT-4o mini', provider: 'openai', price: { input: 0.15, output: 0.6 } },
   { id: 'gpt-6-luna', label: 'GPT-6 Luna', provider: 'openai', price: { input: 0.1, output: 0.5 } },
+  // 272K 토큰 초과 프롬프트는 입력 $2 · 출력 $7.5. temperature 거절(providers.ts openaiGuard). 평가 전(2026-11-03 점검).
+  { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', provider: 'openai', price: { input: 1, output: 5 }, thinks: true },
   { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', provider: 'openai', price: { input: 2, output: 10 } },
   { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', provider: 'google', price: { input: 0.3, output: 2.5 } },
   { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', provider: 'google', price: { input: 1.5, output: 7.5 } },
