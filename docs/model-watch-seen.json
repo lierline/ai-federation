@@ -49,6 +49,56 @@
         "output": 5
       },
       "note": "worker.openai(현재 gpt-4o-mini) 대신 후보. 272K 토큰 초과 프롬프트는 입력 2 · 출력 7.5. 같은 CAPA 초안 3회씩(상한 1,200): 4o-mini 건당 약 $0.00018 · 3.8초, Terra 건당 약 $0.0021 · 7.8초(약 12배 비쌈, 2배 느림), 잘림 없음, 생각 토큰 약 130~180 사용. temperature 0.2 는 400 거절(기본값 1만 허용). providers.ts 의 샘플링 제거 정규식은 Claude 전용이라 OpenAI 쪽은 막아 주지 않음. 평가 대기."
+    },
+    {
+      "date": "2026-11-30",
+      "provider": "anthropic",
+      "id": "claude-fable-5-2",
+      "price": {
+        "input": 8,
+        "output": 40
+      },
+      "note": "관리자(head) 대신 후보. 같은 CAPA 초안 앙상블 3회씩(상한 1,200): 관리자 단계 건당 약 $0.074 대 Opus 5.5 약 $0.029(약 2.5배), 앙상블 전체 약 $0.080 대 $0.036, 시간 약 20.5초 대 18.1초, 잘림 없음, 본문은 조금 짧음(약 610자 대 700자). Fable 5.1($10/$50, 10-05 관리자 건당 약 $0.083)보다 약 11% 쌈. temperature · 강제 도구 호출 400 거절(providers.ts 정규식 fable 에 이미 포함). 평가 대기."
+    },
+    {
+      "date": "2026-11-30",
+      "provider": "openai",
+      "id": "gpt-6.2-sol",
+      "price": {
+        "input": 2,
+        "output": 10
+      },
+      "note": "worker.openai(현재 gpt-4o-mini) 대신 후보, 6.1 Sol 과 같은 단가. 272K 초과 프롬프트는 입력 4 · 출력 15. 같은 CAPA 초안 3회씩(상한 1,200): 4o-mini 건당 약 $0.00025 · 7.9초, 6.2 Sol 약 $0.0039 · 9.4초(약 15배 비쌈), 잘림 없음. temperature 0.2 는 400 거절(기본값 1만 허용). providers.ts openaiRejectsSampling 정규식은 gpt-6.1-terra 만 잡아 이 모델은 막아 주지 않음. 평가 대기."
+    },
+    {
+      "date": "2026-11-30",
+      "provider": "google",
+      "id": "gemini-4-hydrogen",
+      "price": {
+        "input": 1.5,
+        "output": 7.5
+      },
+      "note": "worker.gemini(현재 gemini-2.5-flash) 대신 후보, Gemini 4 의 빠르고 싼 판(Flash 자리). 상한 1,200 에서는 2.5 Flash · Hydrogen 모두 생각 토큰으로 세 번 다 잘림(Hydrogen 은 3번 중 2번 빈 글). 상한 6,000 에서 2.5 Flash 건당 약 $0.0061 · 12.9초, Hydrogen 약 $0.0225 · 15.6초(약 3.7배 비쌈), 잘림 없음. temperature 허용. 평가 대기."
+    },
+    {
+      "date": "2026-11-30",
+      "provider": "google",
+      "id": "gemini-4-neon",
+      "price": {
+        "input": 3,
+        "output": 15
+      },
+      "note": "Gemini 4 의 고급 판(Pro 자리). 지금 Gemini Pro 역할이 없어 대신할 역할 없음. 상한 1,200 에서 세 번 다 잘려 빈 글, 상한 6,000 에서 1회 약 $0.043 · 25.2초, 잘림 없음. temperature 허용. 목록 후보로만 기록."
+    },
+    {
+      "date": "2026-11-30",
+      "provider": "google",
+      "id": "gemini-4-carbon",
+      "price": {
+        "input": 2,
+        "output": 10
+      },
+      "note": "구글이 «가장 뛰어난 추론 모델» 이라 부르는 판. 2026-12-01 부터 입력 4 · 출력 20 으로 두 배(Argon 과 같은 일정). 대신할 역할 없음, 이번에는 실측하지 않음."
     }
   ],
   "ignored": [
@@ -66,7 +116,11 @@
     "gemma-4-*(오픈 모델)",
     "gemini-3-flash-preview(3.8 Flash 이전 판)",
     "antigravity-preview-* / deep-research-*(대화 글 생성 계열 아님)",
-    "gpt-5.6-terra(6.1 Terra 이전 판)"
+    "gpt-5.6-terra(6.1 Terra 이전 판)",
+    "gpt-6.2-astra(최상위 판, 소형 · 중형 계열 아님)",
+    "gpt-*-healthcare(의료 특화 변형)",
+    "gpt-live-1.1(실시간용)",
+    "gemini-decision-1 · genie-4(대화 글 생성용 아님)"
   ],
-  "lastCheck": "2026-11-03 새 후보 1개(gpt-6.1-terra)"
+  "lastCheck": "2026-11-30 새 후보 5개(claude-fable-5-2, gpt-6.2-sol, gemini-4-hydrogen · neon · carbon)"
 }
