@@ -61,11 +61,22 @@ export const MODEL_CATALOG = [
     { id: 'claude-opus-4-8', label: 'Claude Opus 4.8', provider: 'anthropic', price: { input: 5, output: 25 } },
     { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'anthropic', price: { input: 4, output: 20 }, thinks: true },
     { id: 'claude-fable-5-1', label: 'Claude Fable 5.1', provider: 'anthropic', price: { input: 10, output: 50 }, thinks: true },
+    // 평가 전(2026-11-30 점검, 오너 결정: 목록에만). 관리자 단계 건당 Opus 5.5 의 약 2.5배.
+    { id: 'claude-fable-5-2', label: 'Claude Fable 5.2', provider: 'anthropic', price: { input: 8, output: 40 }, thinks: true },
     { id: 'gpt-4o-mini', label: 'GPT-4o mini', provider: 'openai', price: { input: 0.15, output: 0.6 } },
     { id: 'gpt-6-luna', label: 'GPT-6 Luna', provider: 'openai', price: { input: 0.1, output: 0.5 } },
+    // 272K 토큰 초과 프롬프트는 입력 $2 · 출력 $7.5. temperature 거절(providers.ts openaiGuard). 평가 전(2026-11-03 점검).
+    { id: 'gpt-6.1-terra', label: 'GPT-6.1 Terra', provider: 'openai', price: { input: 1, output: 5 }, thinks: true },
     { id: 'gpt-6.1-sol', label: 'GPT-6.1 Sol', provider: 'openai', price: { input: 2, output: 10 } },
+    // 272K 토큰 초과 프롬프트는 입력 $4 · 출력 $15. temperature 거절(providers.ts openaiGuard). 평가 전(2026-11-30 점검).
+    { id: 'gpt-6.2-sol', label: 'GPT-6.2 Sol', provider: 'openai', price: { input: 2, output: 10 } },
     { id: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash', provider: 'google', price: { input: 0.3, output: 2.5 } },
     { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', provider: 'google', price: { input: 1.5, output: 7.5 } },
+    // Gemini 4 셋은 평가 전(2026-11-30 점검). 기본으로 생각해 출력 상한 1,200 이면 잘리거나 빈 글이 난다.
+    { id: 'gemini-4-hydrogen', label: 'Gemini 4 Hydrogen', provider: 'google', price: { input: 1.5, output: 7.5 }, thinks: true },
+    { id: 'gemini-4-neon', label: 'Gemini 4 Neon', provider: 'google', price: { input: 3, output: 15 }, thinks: true },
+    // 2026-12-01 부터 단가 두 배(공식 가격표). 12월 값으로 적는다. 실측은 아직 없다.
+    { id: 'gemini-4-carbon', label: 'Gemini 4 Carbon', provider: 'google', price: { input: 4, output: 20 }, thinks: true },
 ];
 /** 역할이 고를 수 있는 모델(역할의 제공자와 같은 것만). 임베딩 역할은 빈 목록. */
 export function catalogFor(role) {

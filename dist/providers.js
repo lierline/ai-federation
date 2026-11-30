@@ -94,6 +94,23 @@ export function thinksByDefault(modelId) {
 export function usesNativeStructuredOutput(modelId) {
     return /claude-(haiku-4-5|haiku-[5-9]|sonnet-4-[5-9]|opus-4-[5-9]|opus-[5-9]|sonnet-[5-9]|fable|mythos)/.test(modelId);
 }
+/** 샘플링 값(temperature)을 거절하는 OpenAI 모델. 기본값 1만 허용(400). 실측: gpt-6.1-terra 2026-11-03, gpt-6.2-sol 2026-11-30. */
+export function openaiRejectsSampling(modelId) {
+    return /gpt-6\.1-terra|gpt-6\.2-sol/.test(modelId);
+}
+function openaiGuard(modelId) {
+    return {
+        specificationVersion: 'v3',
+        transformParams: async ({ params }) => {
+            if (!openaiRejectsSampling(modelId))
+                return params;
+            const next = { ...params };
+            delete next.temperature;
+            delete next.topP;
+            return next;
+        },
+    };
+}
 function claudeGuard(modelId) {
     return {
         specificationVersion: 'v3',
@@ -123,8 +140,10 @@ export function languageModelById(provider, id, role) {
     if (provider === 'anthropic') {
         return wrapLanguageModel({ model: anthropicProvider()(id), middleware: [claudeGuard(id), record] });
     }
-    const base = provider === 'openai' ? openaiProvider()(id) : googleProvider()(id);
-    return wrapLanguageModel({ model: base, middleware: record });
+    if (provider === 'openai') {
+        return wrapLanguageModel({ model: openaiProvider()(id), middleware: [openaiGuard(id), record] });
+    }
+    return wrapLanguageModel({ model: googleProvider()(id), middleware: record });
 }
 /** 역할의 모델 객체. AI SDK 의 generateText · generateObject · streamText 에 그대로 넣는다. */
 export function languageModel(role) {

@@ -61,6 +61,8 @@ export declare function rejectsSampling(modelId: string): boolean;
 export declare function thinksByDefault(modelId: string): boolean;
 /** 구조화 출력을 모델 고유 기능(output_config.format)으로 보내야 하는 Claude 모델. */
 export declare function usesNativeStructuredOutput(modelId: string): boolean;
+/** 샘플링 값(temperature)을 거절하는 OpenAI 모델. 기본값 1만 허용(400). 실측: gpt-6.1-terra 2026-11-03, gpt-6.2-sol 2026-11-30. */
+export declare function openaiRejectsSampling(modelId: string): boolean;
 /** 모델 id 로 바로 만든다. 제품 코드는 languageModel(역할) 을 쓸 것. 평가 · 시험용. role 은 기록에만 쓴다. */
 export declare function languageModelById(provider: Provider, id: string, role?: string): LanguageModel;
 /** 역할의 모델 객체. AI SDK 의 generateText · generateObject · streamText 에 그대로 넣는다. */
