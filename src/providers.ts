@@ -171,9 +171,9 @@ export function usesNativeStructuredOutput(modelId: string): boolean {
   return /claude-(haiku-4-5|haiku-[5-9]|sonnet-4-[5-9]|opus-4-[5-9]|opus-[5-9]|sonnet-[5-9]|fable|mythos)/.test(modelId)
 }
 
-/** 샘플링 값(temperature)을 거절하는 OpenAI 모델. 2026-11-03 실측: gpt-6.1-terra 는 기본값 1만 허용(400). */
+/** 샘플링 값(temperature)을 거절하는 OpenAI 모델. 기본값 1만 허용(400). 실측: gpt-6.1-terra 2026-11-03, gpt-6.2-sol 2026-11-30. */
 export function openaiRejectsSampling(modelId: string): boolean {
-  return /gpt-6\.1-terra/.test(modelId)
+  return /gpt-6\.1-terra|gpt-6\.2-sol/.test(modelId)
 }
 
 function openaiGuard(modelId: string): LanguageModelMiddleware {
