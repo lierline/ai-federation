@@ -47,7 +47,11 @@ export interface ModelSpec {
 /** 기본값. 모델 교체는 이 표에서 한다(평가 근거는 docs/model-eval-*.md). */
 export const DEFAULT_MODELS: Record<Role, ModelSpec> = {
   fast: { provider: 'anthropic', id: 'claude-haiku-4-5-20251001' },
-  draft: { provider: 'anthropic', id: 'claude-sonnet-4-5-20250929' },
+  // 2026-12-01: Sonnet 4.5(claude-sonnet-4-5-20250929)가 2026-11-30 퇴역해 API 가 404 를 줬다.
+  // 같은 계열 · 같은 단가이고 기본으로 생각하지 않는 Sonnet 4.6 으로 바꿨다(초안 출력 한도 400 · 1,500 · 3,000
+  // 을 생각 토큰이 먹지 않는다). Sonnet 5.5 는 2026-09-30 평가에서 위험도를 낮게 부른 일이 두 배라 초안에 두지 않는다.
+  // 세 제품 호출 모양 그대로 버리는 호출 네 번으로 확인(docs/SESSION_LOG.md 2026-12-01). 105건 평가는 아직 안 했다.
+  draft: { provider: 'anthropic', id: 'claude-sonnet-4-6' },
   // 2026-09-30 오너 결정: 관리자(head)는 Opus 5.5. 평가(docs/model-eval-2026-09-30.md)에서 맞힘은 4.8 과
   // 1건 차이, 건당 비용 약 1.7배. 새 Opus 가 나오면 올리고 비용 변화를 재서 보고한다(오너 지시).
   head: { provider: 'anthropic', id: 'claude-opus-5-5' },
@@ -88,7 +92,8 @@ export const MODEL_CATALOG: readonly CatalogEntry[] = [
   { id: 'claude-haiku-4-5-20251001', label: 'Claude Haiku 4.5', provider: 'anthropic', price: { input: 1, output: 5 } },
   // 프롬프트 10만 토큰 이하 단가. 넘으면 입력 $0.5 · 출력 $2.5 로 5배(공식 가격표 2026-10-08).
   { id: 'claude-haiku-5-5', label: 'Claude Haiku 5.5', provider: 'anthropic', price: { input: 0.1, output: 0.5 }, thinks: true },
-  { id: 'claude-sonnet-4-5-20250929', label: 'Claude Sonnet 4.5', provider: 'anthropic', price: { input: 3, output: 15 } },
+  // Sonnet 4.5 는 2026-11-30 퇴역해 목록에서 뺐다(화면에 남아 있던 값은 버려지고 기본값으로 돈다). 옛 기록의 단가는 cost.ts.
+  { id: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6', provider: 'anthropic', price: { input: 3, output: 15 } },
   { id: 'claude-sonnet-5-5', label: 'Claude Sonnet 5.5', provider: 'anthropic', price: { input: 2, output: 10 }, thinks: true },
   { id: 'claude-opus-4-8', label: 'Claude Opus 4.8', provider: 'anthropic', price: { input: 5, output: 25 } },
   { id: 'claude-opus-5-5', label: 'Claude Opus 5.5', provider: 'anthropic', price: { input: 4, output: 20 }, thinks: true },

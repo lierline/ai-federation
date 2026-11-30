@@ -57,7 +57,7 @@ describe('Claude 모델 판별', () => {
       expect(rejectsSampling(id), id).toBe(false)
   })
   it('구조화 출력을 모델 고유 기능으로 보내는 모델', () => {
-    for (const id of ['claude-haiku-4-5-20251001', 'claude-sonnet-4-5-20250929', 'claude-opus-4-8', 'claude-opus-5-5', 'claude-sonnet-5-5'])
+    for (const id of ['claude-haiku-4-5-20251001', 'claude-sonnet-4-5-20250929', 'claude-sonnet-4-6', 'claude-opus-4-8', 'claude-opus-5-5', 'claude-sonnet-5-5'])
       expect(usesNativeStructuredOutput(id), id).toBe(true)
     expect(usesNativeStructuredOutput('claude-3-5-haiku-20241022')).toBe(false)
   })
@@ -68,6 +68,10 @@ describe('Claude 모델 판별', () => {
     expect(thinksByDefault('claude-haiku-4-5-20251001')).toBe(false)
     expect(thinksByDefault('claude-opus-4-8')).toBe(false)
     expect(thinksByDefault('claude-haiku-4-5-20251001')).toBe(false)
+    expect(thinksByDefault('claude-sonnet-4-6')).toBe(false)
+  })
+  it('초안 기본 모델은 기본으로 생각하지 않는다(세 제품의 초안 출력 한도 400 · 1,500 · 3,000 을 생각이 먹지 않게)', () => {
+    expect(thinksByDefault(DEFAULT_MODELS.draft.id)).toBe(false)
   })
 })
 

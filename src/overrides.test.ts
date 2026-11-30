@@ -44,9 +44,14 @@ describe('운영 화면 값', () => {
   it('화면 값이 환경변수 · 기본값을 이긴다', () => {
     process.env.AIFED_MODEL_HEAD = 'claude-opus-4-8'
     expect(modelSource('head')).toBe('env')
-    setModelOverrides({ head: 'claude-sonnet-4-5-20250929' })
-    expect(modelFor('head').id).toBe('claude-sonnet-4-5-20250929')
+    setModelOverrides({ head: 'claude-sonnet-4-6' })
+    expect(modelFor('head').id).toBe('claude-sonnet-4-6')
     expect(modelSource('head')).toBe('screen')
+  })
+  it('퇴역한 모델이 화면에 남아 있으면 버리고 기본값으로 돈다(2026-11-30 Sonnet 4.5)', () => {
+    setModelOverrides({ draft: 'claude-sonnet-4-5-20250929' })
+    expect(modelOverrides()).toEqual({})
+    expect(modelFor('draft').id).toBe(DEFAULT_MODELS.draft.id)
   })
   it('목록에 없는 값 · 제공자가 다른 값은 버린다', () => {
     setModelOverrides({ head: 'claude-opus-9-9', fast: 'gpt-4o-mini', 'worker.gemini': 'gemini-3.8-flash' })
