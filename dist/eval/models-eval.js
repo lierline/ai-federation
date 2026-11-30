@@ -53,7 +53,8 @@ const JUDGE_CONFIGS = [
     B,
     C,
     single('S-haiku45', '단일 Haiku 4.5 (현 fast)', 'anthropic', 'claude-haiku-4-5-20251001'),
-    single('S-sonnet45', '단일 Sonnet 4.5 (현 draft)', 'anthropic', 'claude-sonnet-4-5-20250929'),
+    // Sonnet 4.5 는 2026-11-30 퇴역(404). 그 자리를 이어받은 초안 모델로 바꿨다.
+    single('S-sonnet46', '단일 Sonnet 4.6 (현 draft)', 'anthropic', 'claude-sonnet-4-6'),
     single('S-sonnet55', '단일 Sonnet 5.5', 'anthropic', 'claude-sonnet-5-5'),
     single('S-opus48', '단일 Opus 4.8 (현 head)', 'anthropic', 'claude-opus-4-8'),
     single('S-opus55', '단일 Opus 5.5', 'anthropic', 'claude-opus-5-5'),
