@@ -15,8 +15,10 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import { createOpenAI } from '@ai-sdk/openai';
 import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { createGateway, wrapEmbeddingModel, wrapLanguageModel, } from 'ai';
-import { modelFor } from './registry.js';
+import { fallbackFor, modelFor } from './registry.js';
 import { embedUsageMiddleware, setUsageSink, usageMiddleware } from './usage-record.js';
+import { callRecordMiddleware, setCallSink } from './call-record.js';
+import { fallbackModel } from './fallback.js';
 export function reportUsage(model, stage, usage, finishReason) {
     try {
         config.onUsage?.({ model, stage, inputTokens: usage?.inputTokens ?? 0, outputTokens: usage?.outputTokens ?? 0, finishReason });
@@ -40,6 +42,7 @@ export function configure(next) {
     config = next;
     cache = {};
     setUsageSink(next.recordUsage);
+    setCallSink(next.recordCall);
 }
 const DEFAULT_KEYS = {
     anthropic: () => process.env.ANTHROPIC_API_KEY,
@@ -134,16 +137,28 @@ function claudeGuard(modelId) {
         },
     };
 }
-/** 모델 id 로 바로 만든다. 제품 코드는 languageModel(역할) 을 쓸 것. 평가 · 시험용. role 은 기록에만 쓴다. */
-export function languageModelById(provider, id, role) {
-    const record = usageMiddleware({ provider, model: id, role: role ?? null });
+/** 모델 객체 하나. 호출 기록은 맨 안쪽(모델 바로 앞)에 둬서 안전장치를 지난 «보낸 꼴» 을 남긴다. */
+function buildModel(provider, id, role, fallbackFrom) {
+    const usage = usageMiddleware({ provider, model: id, role });
+    const call = callRecordMiddleware({ provider, model: id, role, fallbackFrom });
     if (provider === 'anthropic') {
-        return wrapLanguageModel({ model: anthropicProvider()(id), middleware: [claudeGuard(id), record] });
+        return wrapLanguageModel({ model: anthropicProvider()(id), middleware: [claudeGuard(id), usage, call] });
     }
     if (provider === 'openai') {
-        return wrapLanguageModel({ model: openaiProvider()(id), middleware: [openaiGuard(id), record] });
+        return wrapLanguageModel({ model: openaiProvider()(id), middleware: [openaiGuard(id), usage, call] });
     }
-    return wrapLanguageModel({ model: googleProvider()(id), middleware: record });
+    return wrapLanguageModel({ model: googleProvider()(id), middleware: [usage, call] });
+}
+/**
+ * 모델 id 로 바로 만든다. 제품 코드는 languageModel(역할) 을 쓸 것. 평가 · 시험용. role 은 기록에만 쓴다.
+ * configure({ fallback: true }) 이고 역할에 다른 회사 백업이 있으면, 제공자 장애 때 백업으로 한 번 더 한다.
+ */
+export function languageModelById(provider, id, role) {
+    const primary = buildModel(provider, id, role ?? null, null);
+    const backup = config.fallback && role ? fallbackFor(role) : null;
+    if (!backup || backup.provider === provider)
+        return primary;
+    return fallbackModel(primary, () => (hasKey(backup.provider) ? buildModel(backup.provider, backup.id, role ?? null, id) : null));
 }
 /** 역할의 모델 객체. AI SDK 의 generateText · generateObject · streamText 에 그대로 넣는다. */
 export function languageModel(role) {
@@ -225,7 +240,13 @@ export function isGatewayConfigured() {
 }
 /** 게이트웨이를 거치는 모델 객체. 1차 제공자가 죽었을 때의 폴백 경로. 기록의 모델은 «요청한» id 다(사슬의 다음 모델로 넘어가도). */
 export function gatewayModel(id) {
-    return wrapLanguageModel({ model: gatewayProvider()(id), middleware: usageMiddleware({ provider: 'gateway', model: id, role: null }) });
+    return wrapLanguageModel({
+        model: gatewayProvider()(id),
+        middleware: [
+            usageMiddleware({ provider: 'gateway', model: id, role: null }),
+            callRecordMiddleware({ provider: 'gateway', model: id, role: null }),
+        ],
+    });
 }
 /** 게이트웨이 사슬 옵션. 프롬프트 학습 금지를 항상 켠다. */
 export function gatewayOptions(fallbackIds) {

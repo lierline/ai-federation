@@ -19,7 +19,7 @@ const operationStore = new AsyncLocalStorage();
 export function withAiOperation(name, fn) {
     return operationStore.run(name, fn);
 }
-function currentOperation() {
+export function currentOperation() {
     return operationStore.getStore() ?? null;
 }
 async function emit(r) {

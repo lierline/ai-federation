@@ -33,6 +33,8 @@ export declare function modelSource(role: Role): 'screen' | 'env' | 'default';
 /** 역할의 모델. 운영 화면 값 > 환경변수 > 기본값. 제공자는 역할이 정한다. */
 export declare function modelFor(role: Role): ModelSpec;
 export declare function modelId(role: Role): string;
+/** 역할의 백업 모델. 없으면 null. 환경변수 값이 목록에 없거나 1차와 같은 회사면 기본값. */
+export declare function fallbackFor(role: Role): ModelSpec | null;
 /** 지금 쓰는 역할별 모델 전부. 상태판 · 기록용. */
 export declare function currentModels(): Record<Role, ModelSpec>;
 //# sourceMappingURL=registry.d.ts.map

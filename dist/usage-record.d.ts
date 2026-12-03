@@ -21,6 +21,7 @@ export interface UsageTag {
 export declare function setUsageSink(fn: RecordUsage | undefined): void;
 /** 이 안에서 부른 모델 호출에 작업 이름을 붙인다(예: 'capa.assist' · 'health.probe'). */
 export declare function withAiOperation<T>(name: string, fn: () => Promise<T>): Promise<T>;
+export declare function currentOperation(): string | null;
 export declare function usageMiddleware(tag: UsageTag): LanguageModelMiddleware;
 export declare function embedUsageMiddleware(tag: UsageTag): EmbeddingModelMiddleware;
 //# sourceMappingURL=usage-record.d.ts.map

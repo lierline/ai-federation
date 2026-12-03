@@ -1,6 +1,7 @@
 import { type EmbeddingModel, type LanguageModel } from 'ai';
 import { type EmbedRole, type Provider, type TextRole } from './registry.js';
 import { type RecordUsage } from './usage-record.js';
+import { type RecordCall } from './call-record.js';
 export type FetchProvider = Provider | 'gateway';
 type FetchFn = typeof globalThis.fetch;
 export interface FederationConfig {
@@ -30,6 +31,17 @@ export interface FederationConfig {
      * 라이브러리가 기다리되 2초까지만 기다리고, 던져도 AI 결과는 그대로 돌려준다.
      */
     recordUsage?: RecordUsage;
+    /**
+     * 모델 호출 한 번마다 «보낸 요청 전체 · 받은 답 전체» 한 건을 넘긴다(2026-12-03 · call-record.ts).
+     * 실패한 호출도 넘긴다. 라이브러리가 기다리되 2초까지만 기다리고, 던져도 AI 결과는 그대로 돌려준다.
+     * 🔴 고객 자료가 담긴다. 제품은 자기 DB 에만, 서버 권한으로만 쓸 것.
+     */
+    recordCall?: RecordCall;
+    /**
+     * 1차 제공자가 장애(한도 · 과부하 · 서버 오류 · 잔액 · 네트워크)면 같은 역할의 백업 모델(registry.fallbackFor)로
+     * 한 번 더 한다(2026-12-03 · fallback.ts). 기본 꺼짐. 🔴 그 제품 처리방침 위탁 표에 백업 회사가 있을 때만 켤 것.
+     */
+    fallback?: boolean;
 }
 export interface UsageEvent {
     model: string;
@@ -63,7 +75,10 @@ export declare function thinksByDefault(modelId: string): boolean;
 export declare function usesNativeStructuredOutput(modelId: string): boolean;
 /** 샘플링 값(temperature)을 거절하는 OpenAI 모델. 기본값 1만 허용(400). 실측: gpt-6.1-terra 2026-11-03, gpt-6.2-sol 2026-11-30. */
 export declare function openaiRejectsSampling(modelId: string): boolean;
-/** 모델 id 로 바로 만든다. 제품 코드는 languageModel(역할) 을 쓸 것. 평가 · 시험용. role 은 기록에만 쓴다. */
+/**
+ * 모델 id 로 바로 만든다. 제품 코드는 languageModel(역할) 을 쓸 것. 평가 · 시험용. role 은 기록에만 쓴다.
+ * configure({ fallback: true }) 이고 역할에 다른 회사 백업이 있으면, 제공자 장애 때 백업으로 한 번 더 한다.
+ */
 export declare function languageModelById(provider: Provider, id: string, role?: string): LanguageModel;
 /** 역할의 모델 객체. AI SDK 의 generateText · generateObject · streamText 에 그대로 넣는다. */
 export declare function languageModel(role: TextRole): LanguageModel;
