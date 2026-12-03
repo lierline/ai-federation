@@ -4,6 +4,9 @@ export { synthesize, HEAD_SYNTHESIS_GUIDE, buildSynthesisPrompt } from './head-s
 export { judge } from './head-judge.js'
 export { withAiOperation } from './usage-record.js'
 export type { UsageRecord, RecordUsage } from './usage-record.js'
+export { withAiTrace, currentAiTraceId, CALL_RECORD_MAX_CHARS } from './call-record.js'
+export type { CallRecord, RecordCall, CallContext } from './call-record.js'
+export { isProviderOutage } from './fallback.js'
 export { estimateCostUsd, priceOf } from './cost.js'
 export { PROVIDER_IDS } from './types.js'
 export { missingKeys } from './config.js'
@@ -21,6 +24,7 @@ export {
   setModelOverrides,
   modelOverrides,
   modelSource,
+  fallbackFor,
 } from './registry.js'
 export {
   configure,

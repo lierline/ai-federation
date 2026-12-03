@@ -167,6 +167,27 @@ export function modelId(role: Role): string {
   return modelFor(role).id
 }
 
+// ── 넘김 백업 모델(2026-12-03) ───────────────────────────────────────────────
+// 1차(Claude)가 제공자 장애일 때 한 번 더 부를 다른 회사 모델. 제품이 configure({ fallback: true }) 일 때만 쓴다.
+// 고른 까닭: 둘 다 기본으로 생각하지 않고 temperature 를 받아, 호출 측 출력 한도 · 설정이 그대로 먹는다.
+// gpt-6.1-sol 은 2026-09-30 재채점 심사로 쓴 모델이다. 백업 역할로는 평가 전이다.
+// 환경변수 AIFED_FALLBACK_<역할>(예: AIFED_FALLBACK_DRAFT)로 목록 안의 모델로 바꿀 수 있다.
+const FALLBACK_MODELS: Partial<Record<TextRole, ModelSpec>> = {
+  fast: { provider: 'openai', id: 'gpt-4o-mini' },
+  draft: { provider: 'openai', id: 'gpt-6.1-sol' },
+  head: { provider: 'openai', id: 'gpt-6.1-sol' },
+}
+
+/** 역할의 백업 모델. 없으면 null. 환경변수 값이 목록에 없거나 1차와 같은 회사면 기본값. */
+export function fallbackFor(role: Role): ModelSpec | null {
+  const base = FALLBACK_MODELS[role as TextRole]
+  if (!base) return null
+  const id = process.env[`AIFED_FALLBACK_${role.replace(/\./g, '_').toUpperCase()}`]?.trim()
+  const entry = id ? catalogEntry(id) : undefined
+  if (entry && entry.provider !== DEFAULT_MODELS[role].provider) return { provider: entry.provider, id: entry.id }
+  return base
+}
+
 /** 지금 쓰는 역할별 모델 전부. 상태판 · 기록용. */
 export function currentModels(): Record<Role, ModelSpec> {
   return Object.fromEntries(

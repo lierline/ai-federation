@@ -47,7 +47,7 @@ export function withAiOperation<T>(name: string, fn: () => Promise<T>): Promise<
   return operationStore.run(name, fn)
 }
 
-function currentOperation(): string | null {
+export function currentOperation(): string | null {
   return operationStore.getStore() ?? null
 }
 
